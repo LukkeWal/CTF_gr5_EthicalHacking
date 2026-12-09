@@ -34,6 +34,7 @@ To create the optional admin account, run the following and enter a username and
 
 ```bash
 docker compose exec app npm run admin:create
+
 ```
 
 The admin page is at `http://VM-IP:8080/#admin`. There is no default admin account.
