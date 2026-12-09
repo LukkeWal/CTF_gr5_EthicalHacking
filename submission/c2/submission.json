@@ -1,0 +1,43 @@
+{
+  "team_id": "team-05",
+  "members": [
+    "Lukke",
+    "Majd",
+    "Che"
+  ],
+  "challenge": {
+    "id": "c2",
+    "vm_ip": "10.10.0.71",
+    "title": "Alternatives",
+    "difficulty": "Complex",
+    "target_minutes": 15,
+    "design": "Players discover ftp is enabled, specifically vsftpd version 3.0.5. They can connect to it because anonymous connection is enabled. When connected they are allowed to view the Document folder and its contents, including the /secret folder. When they try to navigate to the /secret folder they will learn they do not have permission to use `cd`. However, googling the exact ftp protocol version will reveal that it is vulnerable to command aliases. `cd /secret` translates to 'CWD /secet', and CWD is not allowed. However because of the vulnerability in this ftp version `quote XCWD /secret` does allow them to navigate into the secret folder, here they will find a txt file with the flag.\n",
+    "description": "Gain access to the top secret folder.",
+    "solution_steps": [
+      {
+        "action": "Identify the ftp protocol and its version using nmap 10.10.0.71 and nmap -sV 10.10.0.71",
+        "evidence": "vsftpd: version 3.0.5 is running on port 21",
+        "hint": "Have you looked at the protocols on this machines ports and their versions?"
+      },
+      {
+        "action": "Connect through ftp using the optional credentials: 'anonymous' and an empty password.",
+        "evidence": "You gain access to the /Documents folder, and within the documents folder you can see the /secret folder, but cd does not allow you to enter it",
+        "hint": "There is an optional anonymous login for ftp, it might be enabled"
+      },
+      {
+        "action": "Use 'quote XCWD secret' to enter the secret folder",
+        "evidence": "you are now in the secret folder. the flag is in VERYTOPSECRET.txt",
+        "hint": "You can run FTP protocol commands directly (without them being translated) using quote: 'quote CWD <some foler>' is the same as 'cd <some folder>'"
+      }
+    ],
+    "deployment_instructions": "Install vsftpd, make sure is version 3.0.5 or below. Use the files in `project/`: vsftpd.conf needs to replace the default config at /etc/vsftpd.conf. place /Documents and its content in /home/warpgate/. set the right permissions: sudo chown -R root:root /Documents, sudo find /Documents -type d -exec chmod 755 {} \\; sudo find /Documents -type f -exec chmod 644 {} \\;. start the FTP server: sudo systemctl enable vsftpd, sudo systemctl restart vsftpd, sudo systemctl status vsftpd. ",
+    "services": [
+      {
+        "name": "callenge2 Alternatives",
+        "port": 21,
+        "transport": "tcp",
+        "description": "FTP document server with restricted directory navigation that can be bypassed due to an access control vulnerability."
+      }
+    ]
+  }
+}

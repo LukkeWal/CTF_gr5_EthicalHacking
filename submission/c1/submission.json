@@ -1,0 +1,44 @@
+{
+  "team_id": "team-01",
+  "members": [
+    "Member 1",
+    "Member 2",
+    "Member 3",
+    "Member 4"
+  ],
+  "challenge": {
+    "id": "c1",
+    "vm_ip": "10.10.0.75",
+    "title": "Discount Warehouse",
+    "difficulty": "complex",
+    "target_minutes": 18,
+    "design": "Three stages connect service discovery, exposed backup credentials and missing invoice ownership checks. The web service runs on a port players must discover. A forgotten configuration backup provides test-account credentials. After login, changing an invoice identifier reveals a staff invoice. Login sessions are kept in memory and are cleared when the container restarts. Each solver can log in independently.",
+    "description": "Discount Warehouse claims its customers' purchases are private. Investigate the store and find the flag hidden in an internal purchase record.",
+    "solution_steps": [
+      {
+        "action": "From the solver VM, run `nmap -sV -p- <c1-ip>` against the assigned challenge VM. Inspect the discovered HTTP service with `curl` or forward that port through your own VM to a browser on your computer.",
+        "evidence": "TCP 8127 serves the Discount Warehouse website. The public challenge description does not disclose this port.",
+        "hint": "Which service is listening on the target VM?"
+      },
+      {
+        "action": "Enumerate the website with a browser or `curl`. Inspect `robots.txt`, follow its backup-directory entry and read the exposed configuration file. Use its test-account credentials to log in.",
+        "evidence": "`/robots.txt` identifies `/backup/`. The file `/backup/config.json` contains working test-account credentials.",
+        "hint": "Which files did the site ask automated visitors to avoid?"
+      },
+      {
+        "action": "Open the test account's invoice and inspect the request. Change invoice identifier 2001 to 2002 while keeping the same authenticated session.",
+        "evidence": "`/invoice?id=2002` returns a staff invoice without checking ownership. Its internal purchase note contains the flag.",
+        "hint": "Does an invoice identifier also prove that the invoice belongs to you?"
+      }
+    ],
+    "deployment_instructions": "Use the files in `project/`: `docker-compose.yml` defines the service and port mapping, `Dockerfile` builds the image from `app.py`, and `flag.txt` contains the challenge flag. Before building on the VM, make sure Docker and Compose are installed, `python:3.12-slim` is available locally, and `flag.txt` contains the generated flag. From the folder containing `docker-compose.yml`, run `docker compose up -d --build`. Compose mounts `flag.txt` at `/run/flag.txt` and exposes the website on VM TCP port 8127. No database setup is needed.",
+    "services": [
+      {
+        "name": "challenge1 web",
+        "port": 8127,
+        "transport": "tcp",
+        "description": "Discount Warehouse website with account login and invoices."
+      }
+    ]
+  }
+}
