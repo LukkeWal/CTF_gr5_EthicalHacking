@@ -59,7 +59,7 @@ export function setSessionCookie(response, adminUser) {
     maxAge: sessionMaxAgeSeconds,
     path: '/',
     sameSite: 'Lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isSecureCookie(),
   }))
 }
 
@@ -69,8 +69,14 @@ export function clearSessionCookie(response) {
     maxAge: 0,
     path: '/',
     sameSite: 'Lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isSecureCookie(),
   }))
+}
+
+function isSecureCookie() {
+  return process.env.SESSION_COOKIE_SECURE === undefined
+    ? process.env.NODE_ENV === 'production'
+    : process.env.SESSION_COOKIE_SECURE === 'true'
 }
 
 function createSessionToken(adminUser) {

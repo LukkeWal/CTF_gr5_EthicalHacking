@@ -1,1 +1,1 @@
-export const feedbackFormUrl = 'https://forms.gle/wi8qSsiXEEp46KnX9'
+export const feedbackFormUrl = 'https://docs.google.com/forms'

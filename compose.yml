@@ -1,21 +1,61 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: walking-experience-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: walking_experience_platform
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d walking_experience_platform"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 12
+
+  setup:
+    build:
+      context: .
+      target: backend
+    environment: &backend_environment
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/walking_experience_platform
+      DATABASE_SSL: 'false'
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Set ADMIN_SESSION_SECRET in .env}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      MEDIA_UPLOAD_DIR: /app/uploads
+      NODE_ENV: production
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    command: ["node", "server/db/dockerSetup.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  app:
+    build:
+      context: .
+      target: backend
+    restart: unless-stopped
+    environment: *backend_environment
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - uploads:/app/uploads:ro
+    depends_on:
+      - app
 
 volumes:
   postgres_data:
+  uploads:
