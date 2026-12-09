@@ -1,4 +1,4 @@
-# Walking Experience CTF
+# Walking Experience CTF: SQL Injection CTF
 
 Run the website on a Linux VM with Docker and the Docker Compose plugin installed. The VM needs internet access to build the images; participants need access to the VM's web port.
 
