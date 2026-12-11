@@ -95,6 +95,7 @@ function renderAdminRouteOverview(app: HTMLDivElement, render: () => void) {
           <h1>Routes</h1>
         </div>
         <div class="admin-header-actions">
+          <a class="button secondary" href="/api/flag">View flag</a>
           <button class="button primary" id="admin-new-route" type="button">Add route</button>
           <button class="button secondary" id="admin-logout" type="button">Log out</button>
         </div>
