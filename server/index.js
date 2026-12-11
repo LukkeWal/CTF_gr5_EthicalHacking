@@ -67,6 +67,12 @@ app.get('/api/admin/me', requireAdmin, (request, response) => {
   response.json(request.adminUser)
 })
 
+const path = require('path');
+
+app.get('/flag', requireAdmin, (request, response) => {
+  response.sendFile(path.join(__dirname, 'flag.txt'));
+});
+
 app.get('/api/admin/routes', requireAdmin, async (_request, response) => {
   if (!isDatabaseConfigured()) {
     response.status(503).json({ error: 'DATABASE_URL is not configured on the backend.' })
