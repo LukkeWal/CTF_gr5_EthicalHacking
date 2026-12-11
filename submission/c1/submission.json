@@ -1,20 +1,19 @@
 {
-  "team_id": "team-01",
+  "team_id": "team-05",
   "members": [
-    "Member 1",
-    "Member 2",
-    "Member 3",
-    "Member 4"
+    "Lukke",
+    "Majd",
+    "Che"
   ],
   "challenge": {
     "id": "c1",
-    "vm_ip": "10.10.0.75",
-    "title": "Discount Warehouse",
-    "difficulty": "complex",
-    "target_minutes": 18,
-    "design": "Three stages connect service discovery, exposed backup credentials and missing invoice ownership checks. The web service runs on a port players must discover. A forgotten configuration backup provides test-account credentials. After login, changing an invoice identifier reveals a staff invoice. Login sessions are kept in memory and are cleared when the container restarts. Each solver can log in independently.",
-    "description": "Discount Warehouse claims its customers' purchases are private. Investigate the store and find the flag hidden in an internal purchase record.",
-    "solution_steps": [
+    "vm_ip": "10.10.0.75", # TODO
+    "title": "Walking Experience",
+    "difficulty": "intermediate",
+    "target_minutes": 10,
+    "design": "Three stages connect service discovery, admin login endpoint discovery and missing sql sanitization on user name. The web service runs on a port players must discover. The HTTP server on port 6546 must be discovered, the HTTP endpoint /api/admin/login must be guessed based on the common naming conventions. The user name on that page allows SQL injection, the table names and column names all follow very basic naming and can be easily guessed. The player must insert a new admin account to get into an admin session, to steal the flag. Each solver can log in independently, although they could theoretically overwrite each others admin usernames and passwords, this is won't occur if following the instructions.",
+    "description": "Walking Experience delivers a publicly accessible service, did they do their due dilligence in protecting their systems? See if you can get into their admin portal.",
+    "solution_steps": [ # TODO
       {
         "action": "From the solver VM, run `nmap -sV -p- <c1-ip>` against the assigned challenge VM. Inspect the discovered HTTP service with `curl` or forward that port through your own VM to a browser on your computer.",
         "evidence": "TCP 8127 serves the Discount Warehouse website. The public challenge description does not disclose this port.",
@@ -31,13 +30,19 @@
         "hint": "Does an invoice identifier also prove that the invoice belongs to you?"
       }
     ],
-    "deployment_instructions": "Use the files in `project/`: `docker-compose.yml` defines the service and port mapping, `Dockerfile` builds the image from `app.py`, and `flag.txt` contains the challenge flag. Before building on the VM, make sure Docker and Compose are installed, `python:3.12-slim` is available locally, and `flag.txt` contains the generated flag. From the folder containing `docker-compose.yml`, run `docker compose up -d --build`. Compose mounts `flag.txt` at `/run/flag.txt` and exposes the website on VM TCP port 8127. No database setup is needed.",
+    "deployment_instructions": "Use the files in `project/`: `compose.yml` defines the service and port mapping, `Dockerfile` builds the images, and `flag.txt` contains the challenge flag. From the project directory on the VM:
+
+    `cp .env.example .env`
+    `sed -i 's|^ADMIN_SESSION_SECRET=.*|ADMIN_SESSION_SECRET=ARANDOMSTRING12345|' .env`
+    `docker compose up -d --build`
+
+    This creates the database and loads the initial routes automatically. The first build may take a few minutes. No database setup is needed.",
     "services": [
       {
-        "name": "challenge1 web",
-        "port": 8127,
+        "name": "ctf_gr5_ethicalhacking-app-1",
+        "port": 6546,
         "transport": "tcp",
-        "description": "Discount Warehouse website with account login and invoices."
+        "description": "Walking Experience Website with route details and hidden admin portal"
       }
     ]
   }
