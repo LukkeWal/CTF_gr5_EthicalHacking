@@ -123,20 +123,8 @@ function verifySessionCookie(request) {
   }
 }
 
-async function verifyPassword(password, passwordHash) {
-  const [algorithm, cost, blockSize, parallelization, salt, storedHash] = passwordHash.split('$')
-
-  if (algorithm !== 'scrypt' || !cost || !blockSize || !parallelization || !salt || !storedHash) {
-    return false
-  }
-
-  const derivedKey = await scrypt(password, salt, 64, {
-    N: Number(cost),
-    r: Number(blockSize),
-    p: Number(parallelization),
-  })
-
-  return secureCompare(derivedKey.toString('base64url'), storedHash)
+async function verifyPassword(passwordInput, passwordStored) {
+  return secureCompare(passwordInput, passwordStored)
 }
 
 function sign(payload) {
