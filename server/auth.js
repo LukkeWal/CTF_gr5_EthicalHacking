@@ -29,10 +29,9 @@ export async function authenticateAdmin(username, password) {
     `
       select id, username, password_hash
       from admin_users
-      where username = $1
+      where username = '${normalizedUsername}'
       limit 1
-    `,
-    [normalizedUsername],
+    `
   )
 
   if (result.rowCount === 0) {
