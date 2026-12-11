@@ -68,7 +68,7 @@ app.get('/api/admin/me', requireAdmin, (request, response) => {
 })
 
 app.get('/api/flag', requireAdmin, (request, response) => {
-  response.sendFile('flag.txt', { root: __dirname });
+  response.sendFile('/app/secrets/flag.txt');
 });
 
 app.get('/api/admin/routes', requireAdmin, async (_request, response) => {
