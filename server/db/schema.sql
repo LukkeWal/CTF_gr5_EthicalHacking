@@ -102,6 +102,6 @@ before update on checkpoint_content_blocks
 for each row
 execute function set_updated_at();
 
-CREATE SYNONYM users FOR admin_users;
-CREATE SYNONYM admin FOR admin_users;
-CREATE SYNONYM admin_user FOR admin_users;
+CREATE VIEW users AS SELECT * FROM admin_users;
+CREATE VIEW admin AS SELECT * FROM admin_users;
+CREATE VIEW admin_user AS SELECT * FROM admin_users;
