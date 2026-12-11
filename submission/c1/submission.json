@@ -13,16 +13,16 @@
     "target_minutes": 10,
     "design": "Three stages connect service discovery, admin login endpoint discovery and missing sql sanitization on user name. The web service runs on a port players must discover. The HTTP server on port 6546 must be discovered, the HTTP endpoint /api/admin/login must be guessed based on the common naming conventions. The user name on that page allows SQL injection, the table names and column names all follow very basic naming and can be easily guessed. The player must insert a new admin account to get into an admin session, to steal the flag. Each solver can log in independently, although they could theoretically overwrite each others admin usernames and passwords, this is won't occur if following the instructions.",
     "description": "Walking Experience delivers a publicly accessible service, did they do their due dilligence in protecting their systems? See if you can get into their admin portal.",
-    "solution_steps": [ # TODO
+    "solution_steps": [
       {
         "action": "From the solver VM, run `nmap -sV -p- <c1-ip>` against the assigned challenge VM. Inspect the discovered HTTP service with `curl` or forward that port through your own VM to a browser on your computer.",
         "evidence": "TCP 6546 serves the Walking Experience Website. The public challenge description does not disclose this port.",
         "hint": "Which service is listening on the target VM?"
       },
       {
-        "action": "Enumerate the website with a browser or `curl`. Inspect `robots.txt`, follow its backup-directory entry and read the exposed configuration file. Use its test-account credentials to log in.",
-        "evidence": "`/robots.txt` identifies `/api/login/`. The file `/backup/config.json` contains working test-account credentials.",
-        "hint": "Which files did the site ask automated visitors to avoid?"
+        "action": "In the Javascript code, find the #admin anchor, which connects to /api/admin/login",
+        "evidence": "Javascript code identifies`/#admin` and `/api/admin/login/`.",
+        "hint": "Is there anything interesting to find in the javascript code?"
       },
       {
         "action": "Use SQL Injection in the username field on the login form on /api/admin/login to add a new admin user: `wget 10.10.0.101:6546/api/admin/login --header=\"Content-Type: application/json\" --post-data=$'{\"username\": \"NA\'; insert into admin_users (username, password_hash) values (\'admin_group5\', \'allyourbasearebelongtous\'); select * from admin_users where username = \'NA\", \"password\": \"\"}'`",
@@ -36,7 +36,8 @@
     `sed -i 's|^ADMIN_SESSION_SECRET=.*|ADMIN_SESSION_SECRET=af96b127008ea86af123992730bfdc37267ce1d8d|' .env`
     `docker compose up -d --build`
 
-    This creates the database and loads the initial routes automatically. The first build may take a few minutes. No database setup is needed.",
+    This creates the database and loads the initial routes automatically. The first build may take a few minutes. No database setup is needed.
+    `cp flag.txt CTF_gr5_EthicalHacking/server/`",
     "services": [
       {
         "name": "ctf_gr5_ethicalhacking-app-1",
