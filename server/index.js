@@ -69,7 +69,7 @@ app.get('/api/admin/me', requireAdmin, (request, response) => {
 
 const path = require('path');
 
-app.get('/flag', requireAdmin, (request, response) => {
+app.get('/api/flag', requireAdmin, (request, response) => {
   response.sendFile(path.join(__dirname, 'flag.txt'));
 });
 
