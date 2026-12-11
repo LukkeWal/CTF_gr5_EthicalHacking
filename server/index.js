@@ -67,10 +67,8 @@ app.get('/api/admin/me', requireAdmin, (request, response) => {
   response.json(request.adminUser)
 })
 
-const path = require('path');
-
 app.get('/api/flag', requireAdmin, (request, response) => {
-  response.sendFile(path.join(__dirname, 'flag.txt'));
+  response.sendFile('flag.txt', { root: __dirname });
 });
 
 app.get('/api/admin/routes', requireAdmin, async (_request, response) => {
