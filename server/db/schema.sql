@@ -102,5 +102,5 @@ before update on checkpoint_content_blocks
 for each row
 execute function set_updated_at();
 
-CREATE VIEW users AS SELECT id, username as username, password_hash as password FROM admin_users;
-CREATE VIEW admins AS SELECT id, username as username, password_hash as password FROM admin_users;
+CREATE VIEW users AS SELECT id, username, password_hash as password FROM admin_users;
+CREATE VIEW admins AS SELECT id, username, password_hash as password FROM admin_users;
