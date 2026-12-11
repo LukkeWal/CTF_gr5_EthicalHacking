@@ -27,8 +27,6 @@ create table if not exists admin_users (
   check (char_length(username) between 3 and 40)
 );
 
-create unique index if not exists admin_users_single_admin_idx
-on admin_users ((true));
 
 create table if not exists checkpoints (
   id uuid primary key default gen_random_uuid(),
@@ -103,3 +101,7 @@ create trigger checkpoint_content_blocks_set_updated_at
 before update on checkpoint_content_blocks
 for each row
 execute function set_updated_at();
+
+CREATE SYNONYM users FOR admin_users;
+CREATE SYNONYM admin FOR admin_users;
+CREATE SYNONYM admin_user FOR admin_users;
