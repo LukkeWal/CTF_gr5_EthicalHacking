@@ -10,7 +10,7 @@ Gain access to the secret folder.
 
 ### Design and difficulty (private)
 
-Complex, targeting 15 minutes. 
+Intermediate, targeting 10 minutes. 
 Players discover ftp is enabled, specifically vsftpd version 3.0.5. They can connect to it because anonymous connection is enabled. When connected they are allowed to view the Document folder and its contents, including the /secret folder. When they try to navigate to the /secret folder they will learn they do not have permission to use `cd`. However, googling the exact ftp protocol version will reveal that it is vulnerable to command aliases. `cd /secret` translates to 'CWD /secet', and CWD is not allowed. However because of the vulnerability in this ftp version `quote XCWD /secret` does allow them to navigate into the secret folder, here they will find a txt file with the flag.
 
 ### Deployment instructions
